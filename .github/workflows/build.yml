@@ -36,7 +36,7 @@ jobs:
           cp target/${{ env.TARGET }}/release/clash-gen deploy/
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: clash-gen
           path: deploy/clash-gen
