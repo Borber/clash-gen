@@ -4,12 +4,17 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-anyhow = "1.0"
-base64 = "0.22"
+# Web 服务
 axum = "0.8"
-fancy-regex = "0.17"
-futures = "0.3"
-percent-encoding = "2.3"
+tokio = { version = "1", features = [
+    "fs",
+    "macros",
+    "net",
+    "rt-multi-thread",
+    "time",
+] }
+
+# 网络请求
 reqwest = { version = "0.13", features = [
     "http2",
     "charset",
@@ -17,17 +22,31 @@ reqwest = { version = "0.13", features = [
     "brotli",
     "deflate",
 ] }
+url = "2.5"
+
+# 序列化
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 serde_yaml = "0.9"
+
+# 异步
+futures = "0.3"
+
+# 编码与哈希
+base64 = "0.22"
+percent-encoding = "2.3"
 sha2 = "0.11"
-tokio = { version = "1.45", features = [
-    "fs",
-    "macros",
-    "net",
-    "rt-multi-thread",
-    "time",
-] }
+
+# 文本处理
+fancy-regex = "0.17"
+
+# 错误处理与日志
+anyhow = "1.0"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
-url = "2.5"
+
+[profile.release]
+lto = true
+strip = true
+codegen-units = 1
+panic = "abort"
