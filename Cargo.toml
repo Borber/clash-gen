@@ -1,0 +1,33 @@
+[package]
+name = "clash-gen"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1.0"
+base64 = "0.22"
+axum = "0.8"
+fancy-regex = "0.17"
+futures = "0.3"
+percent-encoding = "2.3"
+reqwest = { version = "0.13", features = [
+    "http2",
+    "charset",
+    "gzip",
+    "brotli",
+    "deflate",
+] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml = "0.9"
+sha2 = "0.11"
+tokio = { version = "1.45", features = [
+    "fs",
+    "macros",
+    "net",
+    "rt-multi-thread",
+    "time",
+] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+url = "2.5"

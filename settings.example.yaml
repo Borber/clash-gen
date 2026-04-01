@@ -1,0 +1,20 @@
+# 输入配置
+input:
+  base_file: ./base.txt
+  rule_config: https://cdn.jsdelivr.net/gh/Borber/ClashRule@main/GeneralClashConfig.ini
+
+# 模板配置
+template:
+  static_file: ./template/static.yaml
+
+# 缓存配置
+cache:
+  dir: ./cache
+  subscription_ttl_secs: 21600
+  rule_ttl_secs: 86400
+  stale_if_error: true
+
+# 服务器配置
+server:
+  listen: "0.0.0.0:7878"
+  token: "your-secret-token-here"

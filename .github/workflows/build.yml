@@ -1,0 +1,44 @@
+name: Cross-Compile for Raspberry Pi 4B
+
+on:
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+  TARGET: aarch64-unknown-linux-gnu
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install toolchain
+        uses: actions-rs/toolchain@v1
+        with:
+          toolchain: nightly
+          target: ${{ env.TARGET }}
+          override: true
+
+      - name: Install cross-compilation toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu
+
+      - name: Install cargo-cross
+        run: cargo install cross
+
+      - name: Build for Raspberry Pi
+        run: cross build --target ${{ env.TARGET }} --release
+
+      - name: Prepare artifact
+        run: |
+          mkdir -p deploy
+          cp target/${{ env.TARGET }}/release/clash-gen deploy/
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: clash-gen
+          path: deploy/clash-gen
