@@ -18,3 +18,9 @@ cache:
 server:
   listen: "0.0.0.0:7878"
   token: "your-secret-token-here"
+  # 订阅显示名称：会写入 profile-title，同时作为默认下载文件名来源
+  profile_title: "Borber"
+  # 订阅下载文件名：会写入 content-disposition，建议保留 .yaml 后缀
+  profile_filename: "borber-clash.yaml"
+  # 订阅自动更新周期（小时）：会写入 profile-update-interval
+  profile_update_interval_hours: 24

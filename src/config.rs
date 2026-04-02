@@ -18,6 +18,9 @@ pub struct AppConfig {
 pub struct ServerConfig {
     pub listen: String,
     pub token: String,
+    pub profile_title: Option<String>,
+    pub profile_filename: Option<String>,
+    pub profile_update_interval_hours: Option<u64>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -74,6 +77,15 @@ impl AppConfig {
         }
 
         self.validate_rule_config_url()?;
+        self.validate_server_config()?;
+        Ok(())
+    }
+
+    fn validate_server_config(&self) -> Result<()> {
+        if self.server.profile_update_interval_hours == Some(0) {
+            bail!("server.profile_update_interval_hours must be greater than 0")
+        }
+
         Ok(())
     }
 

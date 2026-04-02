@@ -1,0 +1,17 @@
+[Unit]
+Description=clash-gen service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=x
+Group=x
+WorkingDirectory=/path/to/dir
+ExecStart=/path/to/bin
+Restart=on-failure
+RestartSec=5
+Environment=RUST_LOG=info
+
+[Install]
+WantedBy=multi-user.target
