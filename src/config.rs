@@ -18,7 +18,6 @@ pub struct AppConfig {
 pub struct ServerConfig {
     pub listen: String,
     pub token: String,
-    pub profile_title: Option<String>,
     pub profile_filename: Option<String>,
     pub profile_update_interval_hours: Option<u64>,
 }

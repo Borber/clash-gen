@@ -13,7 +13,6 @@ use axum::{
     response::IntoResponse,
     routing::get,
 };
-use base64::{Engine as _, engine::general_purpose::STANDARD as BASE64_STANDARD};
 use percent_encoding::{NON_ALPHANUMERIC, utf8_percent_encode};
 use std::sync::Arc;
 
@@ -78,18 +77,12 @@ fn build_subscription_headers(server: &ServerConfig) -> HeaderMap {
         HeaderValue::from_static("text/yaml; charset=utf-8"),
     );
 
-    let title = profile_title(server);
-    let filename = profile_filename(server, &title);
+    let filename = profile_filename(server);
 
     insert_header(
         &mut headers,
         CONTENT_DISPOSITION,
         &content_disposition_value(&filename),
-    );
-    insert_header(
-        &mut headers,
-        HeaderName::from_static("profile-title"),
-        &profile_title_header_value(&title),
     );
 
     if let Some(hours) = server.profile_update_interval_hours {
@@ -103,26 +96,10 @@ fn build_subscription_headers(server: &ServerConfig) -> HeaderMap {
     headers
 }
 
-fn profile_title(server: &ServerConfig) -> String {
-    non_empty(server.profile_title.as_deref())
-        .unwrap_or("subscription")
-        .to_string()
-}
-
-fn profile_filename(server: &ServerConfig, title: &str) -> String {
-    let configured = non_empty(server.profile_filename.as_deref())
+fn profile_filename(server: &ServerConfig) -> String {
+    non_empty(server.profile_filename.as_deref())
         .map(str::to_string)
-        .unwrap_or_else(|| format!("{title}.yaml"));
-
-    ensure_yaml_extension(&configured)
-}
-
-fn profile_title_header_value(title: &str) -> String {
-    if title.is_ascii() {
-        title.to_string()
-    } else {
-        format!("base64:{}", BASE64_STANDARD.encode(title))
-    }
+        .unwrap_or_else(|| "subscription".to_string())
 }
 
 fn content_disposition_value(filename: &str) -> String {
@@ -145,18 +122,9 @@ fn ascii_filename_fallback(filename: &str) -> String {
 
     let trimmed = sanitized.trim_matches('_');
     if trimmed.is_empty() {
-        "subscription.yaml".to_string()
+        "subscription".to_string()
     } else {
         sanitized
-    }
-}
-
-fn ensure_yaml_extension(filename: &str) -> String {
-    let lower = filename.to_ascii_lowercase();
-    if lower.ends_with(".yaml") || lower.ends_with(".yml") {
-        filename.to_string()
-    } else {
-        format!("{filename}.yaml")
     }
 }
 
@@ -167,5 +135,48 @@ fn non_empty(value: Option<&str>) -> Option<&str> {
 fn insert_header(headers: &mut HeaderMap, name: HeaderName, value: &str) {
     if let Ok(value) = HeaderValue::from_str(value) {
         headers.insert(name, value);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::profile_filename;
+    use crate::config::ServerConfig;
+
+    #[test]
+    fn explicit_filename_without_suffix_stays_unchanged() {
+        let server = server_config(Some("custom-name"));
+
+        assert_eq!(profile_filename(&server), "custom-name");
+    }
+
+    #[test]
+    fn explicit_yaml_filename_stays_unchanged() {
+        let server = server_config(Some("custom-name.yaml"));
+
+        assert_eq!(profile_filename(&server), "custom-name.yaml");
+    }
+
+    #[test]
+    fn missing_filename_falls_back_to_subscription() {
+        let server = server_config(None);
+
+        assert_eq!(profile_filename(&server), "subscription");
+    }
+
+    #[test]
+    fn empty_filename_falls_back_to_subscription() {
+        let server = server_config(Some("   "));
+
+        assert_eq!(profile_filename(&server), "subscription");
+    }
+
+    fn server_config(profile_filename: Option<&str>) -> ServerConfig {
+        ServerConfig {
+            listen: "127.0.0.1:7878".to_string(),
+            token: "token".to_string(),
+            profile_filename: profile_filename.map(str::to_string),
+            profile_update_interval_hours: None,
+        }
     }
 }
